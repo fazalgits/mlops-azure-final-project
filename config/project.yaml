@@ -1,0 +1,31 @@
+# Central project configuration — no secrets in this file.
+
+project:
+  name: mlops-azure-final-project
+  python_version: "3.11"
+
+dataset:
+  name: iris
+  source: sklearn.datasets.load_iris
+  description: "Iris flower species classification"
+  feature_columns:
+    - sepal_length
+    - sepal_width
+    - petal_length
+    - petal_width
+  target_column: species
+  class_labels:
+    - setosa
+    - versicolor
+    - virginica
+  raw_filename: iris_raw.csv
+  processed_filename: iris_processed.csv
+  reference_filename: iris_reference.csv
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  data_reference: data/reference
+  reports_evaluation: reports/evaluation
+  reports_drift: reports/drift
+  reports_model_cards: reports/model-cards

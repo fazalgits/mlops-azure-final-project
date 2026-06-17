@@ -1,0 +1,52 @@
+# Secrets and local environment
+.env
+*.pem
+*.key
+credentials.json
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ML artifacts (tracked via DVC or Azure ML, not Git)
+mlruns/
+models/
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+
+# Raw data tracked by DVC
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# DVC
+/dvc/cache
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Reports generated at runtime (keep structure, ignore large outputs)
+reports/**/*.html
+reports/**/*.pdf
+!reports/**/.gitkeep
+
+# Docker
+*.log

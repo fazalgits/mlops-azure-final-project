@@ -1,0 +1,16 @@
+# Training and quality-gate settings for Iris classification.
+
+training:
+  test_size: 0.2
+  random_state: 42
+  model_type: random_forest
+  n_estimators: 100
+  max_depth: null
+
+evaluation:
+  primary_metric: weighted_f1
+  quality_gate_threshold: 0.90
+  # Used by evaluate.py and CI; override locally via QUALITY_GATE_F1_THRESHOLD in .env
+
+mlflow:
+  experiment_name: iris-classification
