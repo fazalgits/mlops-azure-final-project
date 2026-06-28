@@ -33,6 +33,8 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+data/reference/*
+!data/reference/.gitkeep
 
 # DVC
 /dvc/cache

@@ -24,8 +24,8 @@ Update status at the end of each phase: `Not Started` | `In Progress` | `Blocked
 | T-02 | Dataset decision recorded in DECISIONS.md | Team | Done | T-01 | D-003 Iris approved | No |
 | T-03 | Architecture approved by team + trainer | Team | Done | T-01 | DECISIONS.md checklist | Optional |
 | T-04 | Local Python 3.11 venv working | Team | Done | Phase 2 | `validate_environment.py` + 2 pytest passed | Yes |
-| T-05 | GitHub repo + branch protection | Team | In Progress | Phase 3 | Protected `main`, CI badge | Yes |
-| T-06 | Dataset download + preprocess locally | TBD | Not Started | Phase 4 | Processed CSV in `data/processed/` | Yes |
+| T-05 | GitHub repo + branch protection | Team | Done | Phase 3 | https://github.com/fazalgits/mlops-azure-final-project | Yes |
+| T-06 | Dataset download + preprocess locally | Team | In Progress | Phase 4 | `data/processed/iris_processed.csv` | Yes |
 | T-07 | DVC + Azure Blob remote | TBD | Not Started | Phase 5 | `dvc push` success | Yes |
 | T-08 | Local training baseline | TBD | Not Started | Phase 6 | Local model artifact + metrics | Yes |
 | T-09 | Azure ML training + MLflow | TBD | Not Started | Phase 7 | AML run ID + MLflow metrics | Yes |

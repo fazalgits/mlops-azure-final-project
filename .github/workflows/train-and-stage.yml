@@ -1,0 +1,79 @@
+name: Train and Stage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "config/**"
+      - "data/**"
+      - "requirements.txt"
+      - "Dockerfile"
+      - ".github/workflows/train-and-stage.yml"
+
+jobs:
+  train-and-stage:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MODEL_VERSION: ${{ github.run_number }}
+      GIT_COMMIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: pytest --cov=src --cov-fail-under=70
+
+      - name: Data ingest and preprocess
+        run: |
+          python -m src.data.ingest
+          python -m src.data.preprocess
+
+      - name: Train model
+        run: python -m src.training.train
+
+      - name: Quality gate
+        run: python -m src.training.evaluate
+
+      - name: Register model
+        run: python -m src.training.register_model
+
+      - name: OpenRouter evaluation report
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m src.llm.generate_evaluation_report
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push Docker image
+        env:
+          PUSH_TO_ACR: "true"
+          AZURE_CONTAINER_REGISTRY: ${{ secrets.AZURE_CONTAINER_REGISTRY }}
+        run: python -m src.container.build_image
+
+      - name: Deploy to ACI staging
+        env:
+          DEPLOY_IMAGE_TAG: mlops-model:model-v${{ env.MODEL_VERSION }}-${{ github.sha }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+        run: python -m src.deployment.deploy_aci
+
+      - name: Staging smoke tests
+        env:
+          SMOKE_TEST_URL: ${{ secrets.STAGING_URL }}
+        run: python -m src.deployment.smoke_test
+        continue-on-error: true

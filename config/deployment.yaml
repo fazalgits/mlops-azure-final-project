@@ -1,0 +1,21 @@
+# Deployment settings — resource names from environment variables at runtime.
+
+deployment:
+  image_name: mlops-model
+  aci:
+    cpu: 1
+    memory_gb: 1.5
+    port: 8000
+    dns_label_prefix: mlops-staging
+  aks:
+    namespace: mlops
+    deployment_name: mlops-api
+    service_name: mlops-api-service
+    replicas: 1
+  smoke_test:
+    timeout_seconds: 30
+    retries: 3
+
+registry:
+  # Full image: {AZURE_CONTAINER_REGISTRY}.azurecr.io/mlops-model:model-v{version}-{git_sha}
+  tag_format: "model-v{version}-{git_sha}"

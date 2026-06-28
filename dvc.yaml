@@ -1,0 +1,33 @@
+stages:
+  ingest:
+    cmd: python -m src.data.ingest
+    deps:
+      - src/data/ingest.py
+      - config/project.yaml
+    outs:
+      - data/raw/iris_raw.csv
+
+  preprocess:
+    cmd: python -m src.data.preprocess
+    deps:
+      - src/data/preprocess.py
+      - data/raw/iris_raw.csv
+      - config/project.yaml
+    outs:
+      - data/processed/iris_processed.csv
+      - data/reference/iris_reference.csv
+
+  train:
+    cmd: python -m src.training.train
+    deps:
+      - src/training/train.py
+      - data/processed/iris_processed.csv
+      - config/training.yaml
+    params:
+      - params.yaml:
+          - train.test_size
+          - train.random_state
+          - train.n_estimators
+    outs:
+      - models/iris_model.joblib
+      - models/metrics.json

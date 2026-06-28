@@ -1,103 +1,96 @@
 # MLOps CI/CD Pipeline on Azure
 
-End-to-end machine learning operations pipeline built in **Python 3.11** on **Microsoft Azure** for the DevOps Batch MLOps surprise project.
+End-to-end machine learning operations pipeline on **Python 3.11**, **Microsoft Azure**, and **GitHub Actions** — Iris flower classification.
 
-## Five-sentence project summary
+**Repository:** https://github.com/fazalgits/mlops-azure-final-project
 
-1. You will store and version a small tabular dataset in Azure Blob Storage using DVC, then train a scikit-learn classification model locally and in Azure ML with MLflow tracking.
-2. Every training run is checked by an automated quality gate (for example, minimum F1 score); if the model is not good enough, the pipeline stops and sends a notification.
-3. Approved models are registered in Azure ML, packaged as a FastAPI app inside Docker, and pushed to Azure Container Registry using Python automation.
-4. GitHub Actions runs tests on pull requests, deploys to Azure Container Instances for staging, waits for trainer approval, then deploys the same image to Azure Kubernetes Service for production.
-5. In production, Application Insights and Evidently AI monitor the API and detect data drift, while OpenRouter generates a Markdown evaluation report after a successful training gate.
+## Quick start (local, 10 minutes)
 
-## Current phase
-
-**Phase 3 — GitHub repository setup** (create remote repo, push code, protect `main`)
-
-## Repository status
-
-| Item | Status |
-|------|--------|
-| Git initialized | Yes |
-| Python 3.11 venv | **Done** (3.11.15 verified) |
-| Environment validation | **Passed** |
-| pytest smoke tests | **2 passed** |
-| GitHub remote | Not configured yet |
-| Azure resources | Not created |
-| Dataset chosen | **Iris (approved)** |
-| Metric / threshold | **Weighted F1 ≥ 0.90** |
-| Architecture approved | Yes |
-| Alert destination | Microsoft Teams webhook |
-
-## Project location
-
-```text
-/Users/mohammedabdulfazal/mlops-azure-final-project
+```bash
+cd ~/mlops-azure-final-project
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+python scripts/run_local_pipeline.py
+pytest --cov=src --cov-fail-under=70
+uvicorn src.api.main:app --reload --port 8000
 ```
 
-## Planning documents
+Open http://127.0.0.1:8000/docs
 
-| File | Purpose |
-|------|---------|
-| [PROJECT_PLAN.md](PROJECT_PLAN.md) | Timeline, phases, scope |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | System design and workflows |
-| [DECISIONS.md](DECISIONS.md) | Decision log (dataset, metric, etc.) |
-| [TASKS.md](TASKS.md) | Task board and ownership |
-| [RISK_REGISTER.md](RISK_REGISTER.md) | Risks and mitigations |
-| [COST_PLAN.md](COST_PLAN.md) | Azure cost control |
-| [DEMO_PLAN.md](DEMO_PLAN.md) | Final demo script |
+**Full deadline runbook:** [docs/demo-guide.md](docs/demo-guide.md)
 
-## Requirements evidence table (living document)
+## Pipeline overview
 
-Update **Status** and **Screenshot** as phases complete.
+```text
+PR → CI (pytest, ruff, coverage ≥70%)
+main → ingest → preprocess → train → quality gate (F1 ≥ 0.90)
+     → register model → OpenRouter report → Docker build → ACR
+     → ACI staging → smoke tests → production approval → AKS
+Evidently drift (scheduled) → Teams alert
+```
 
-| Requirement | File or Azure resource | Test performed | Screenshot | Status |
-| ----------- | ---------------------- | -------------- | ---------- | ------ |
-| Data ingestion to Blob | `src/data/ingest.py` | TBD | TBD | Not started |
-| DVC data versioning | `dvc.yaml`, Blob remote | TBD | TBD | Not started |
-| Azure ML training | AML workspace + compute | TBD | TBD | Not started |
-| MLflow tracking | AML experiments | TBD | TBD | Not started |
-| Quality gate | `src/training/evaluate.py` | TBD | TBD | Not started |
-| Failure notification | `src/monitoring/send_alert.py` | TBD | TBD | Not started |
-| Model registry | `src/training/register_model.py` | TBD | TBD | Not started |
-| FastAPI service | `src/api/main.py` | TBD | TBD | Not started |
-| Docker Python build | `src/container/build_image.py` | TBD | TBD | Not started |
-| pytest ≥70% | `tests/`, CI workflow | TBD | TBD | Not started |
-| PR CI | `.github/workflows/ci.yml` | TBD | TBD | Not started |
-| Main train/stage workflow | `.github/workflows/train-and-stage.yml` | TBD | TBD | Not started |
-| ACR | Azure Container Registry | TBD | TBD | Not started |
-| ACI staging | Azure Container Instances | TBD | TBD | Not started |
-| Staging smoke tests | `src/deployment/smoke_test.py` | TBD | TBD | Not started |
-| Production approval | GitHub `production` environment | TBD | TBD | Not started |
-| AKS production | AKS cluster | TBD | TBD | Not started |
-| Application Insights | App Insights resource | TBD | TBD | Not started |
-| Evidently drift | `src/monitoring/drift_detection.py` | TBD | TBD | Not started |
-| Alert on drift | Teams webhook / Monitor alert | TBD | TBD | Not started |
-| OpenRouter report | `src/llm/generate_evaluation_report.py` | TBD | TBD | Not started |
-| Rollback | `src/deployment/rollback.py` | TBD | TBD | Not started |
-| Documentation | `docs/` | TBD | TBD | In progress |
-| Azure cleanup | `scripts/cleanup_resources.py` | TBD | TBD | Not started |
-
-## Dataset (approved)
+## Dataset (Iris)
 
 | Field | Value |
 |-------|-------|
-| **Dataset** | Iris Flower Classification |
-| **Features** | sepal_length, sepal_width, petal_length, petal_width |
-| **Target** | species (setosa, versicolor, virginica) |
-| **Metric** | Weighted F1 score |
-| **Quality gate** | ≥ 0.90 |
+| Features | sepal_length, sepal_width, petal_length, petal_width |
+| Target | species (setosa, versicolor, virginica) |
+| Metric | Weighted F1 ≥ **0.90** |
 
-## Security reminder
+## Project structure
 
-- Copy `.env.example` to `.env` locally only — never commit `.env`
-- Before submission, scan Git history for accidental secrets (instructions in Phase 24)
+```text
+src/data/          ingest, preprocess, version (DVC + Blob)
+src/training/      train, evaluate, register, azure_train
+src/api/           FastAPI /health /predict /model-info
+src/container/     Docker build (Python SDK)
+src/deployment/    ACI, AKS, smoke tests, rollback
+src/monitoring/    App Insights, Evidently drift, Teams alerts
+src/llm/           OpenRouter evaluation reports
+.github/workflows/ ci.yml, train-and-stage.yml, production-deploy.yml, drift-monitor.yml
+scripts/           validate, provision, cleanup, run_local_pipeline
+tests/             pytest suite (≥70% coverage target)
+```
 
-## Next step
+## Requirements evidence
 
-Follow [docs/stage-guides/phase-03-github-setup.md](docs/stage-guides/phase-03-github-setup.md):
+| Requirement | File / resource | Status |
+| ----------- | --------------- | ------ |
+| Data ingestion | `src/data/ingest.py` | Implemented |
+| DVC versioning | `dvc.yaml`, `version_data.py` | Config ready |
+| Azure ML training | `src/training/azure_train.py` | Script ready |
+| MLflow tracking | `src/training/train.py` | Implemented |
+| Quality gate | `src/training/evaluate.py` | Implemented |
+| Failure notification | `src/monitoring/send_alert.py` | Implemented |
+| Model registry | `src/training/register_model.py` | Implemented |
+| FastAPI | `src/api/main.py` | Implemented |
+| Docker Python build | `src/container/build_image.py` | Implemented |
+| pytest ≥70% | `tests/` | Implemented |
+| PR CI | `.github/workflows/ci.yml` | Implemented |
+| Main CD | `train-and-stage.yml` | Implemented |
+| Production gate | `production-deploy.yml` + `production` env | Config ready |
+| ACI / AKS | `deploy_aci.py`, `deploy_aks.py` | Scripts ready |
+| App Insights | `src/monitoring/telemetry.py` | Implemented |
+| Evidently drift | `src/monitoring/drift_detection.py` | Implemented |
+| OpenRouter | `src/llm/generate_evaluation_report.py` | Implemented |
+| Rollback | `src/deployment/rollback.py` | Implemented |
+| Cleanup | `scripts/cleanup_resources.py` | Implemented |
 
-1. Create a GitHub repository
-2. Make your first commit and push to `main`
-3. Enable branch protection on `main`
-4. Reply with your repo URL (or any errors)
+## Azure secrets (GitHub Actions)
+
+Never commit `.env`. Use GitHub Secrets — see [docs/demo-guide.md](docs/demo-guide.md).
+
+## Team workflow
+
+See [docs/team-collaboration.md](docs/team-collaboration.md).
+
+## Security
+
+- Copy `.env.example` → `.env` locally only
+- Scan Git history before submit: `git log -p | grep -i secret`
+
+## Cleanup
+
+```bash
+CONFIRM_CLEANUP=true python scripts/cleanup_resources.py
+```

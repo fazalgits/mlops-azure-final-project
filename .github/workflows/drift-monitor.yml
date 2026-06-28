@@ -1,0 +1,33 @@
+name: Drift Monitor
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  drift-detection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Prepare reference data
+        run: |
+          python -m src.data.ingest
+          python -m src.data.preprocess
+
+      - name: Run Evidently drift detection
+        run: python -m src.monitoring.drift_detection
+
+      - name: Send alert if drift detected
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: python scripts/run_drift_alert.py
