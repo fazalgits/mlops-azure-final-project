@@ -52,3 +52,8 @@ def get_models_dir() -> Path:
     path.mkdir(parents=True, exist_ok=True)
     return path
 
+
+def resolve_data_path(relative_path: str) -> Path:
+    """Resolve a path relative to the repository root."""
+    return PROJECT_ROOT / relative_path
+
