@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class IrisFeatures(BaseModel):
@@ -17,6 +17,8 @@ class IrisFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     """Prediction response with model version."""
 
+    model_config = ConfigDict(protected_namespaces=())
+
     prediction: str
     model_version: str
 
@@ -24,12 +26,16 @@ class PredictionResponse(BaseModel):
 class HealthResponse(BaseModel):
     """Health check response."""
 
+    model_config = ConfigDict(protected_namespaces=())
+
     status: str
     model_version: str
 
 
 class ModelInfoResponse(BaseModel):
     """Model metadata response."""
+
+    model_config = ConfigDict(protected_namespaces=())
 
     model_version: str
     f1_score: str | None = None

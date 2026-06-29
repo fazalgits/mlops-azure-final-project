@@ -25,6 +25,8 @@ def client_with_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestCl
 
     model_path = tmp_path / "iris_model.joblib"
     metrics_path = tmp_path / "metrics.json"
+    registry_dir = tmp_path / "registry"
+    registry_dir.mkdir()
     joblib.dump(model, model_path)
     metrics_path.write_text(json.dumps({"weighted_f1": 0.98}), encoding="utf-8")
 
@@ -32,7 +34,18 @@ def client_with_model(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestCl
     monkeypatch.setenv("MODEL_VERSION", "test-v1")
 
     from src.api import inference
+    from src.utils import config as config_module
 
+    def mock_resolve(relative_path: str) -> Path:
+        if relative_path == "models/registry":
+            return registry_dir
+        if relative_path == "models/iris_model.joblib":
+            return model_path
+        if relative_path == "models/metrics.json":
+            return metrics_path
+        return config_module.PROJECT_ROOT / relative_path
+
+    monkeypatch.setattr(inference, "resolve_data_path", mock_resolve)
     inference._model = None
     inference._model_metadata = {}
 

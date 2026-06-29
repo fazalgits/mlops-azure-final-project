@@ -35,9 +35,17 @@ def test_predict_species(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert predict_species(features) == "setosa"
 
 
-def test_get_model_version_default(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_get_model_version_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("MODEL_VERSION", "42")
     from src.api import inference
+    from src.utils import config as config_module
 
+    registry_dir = tmp_path / "registry"
+    registry_dir.mkdir()
+    monkeypatch.setattr(
+        inference,
+        "resolve_data_path",
+        lambda rel: registry_dir if rel == "models/registry" else config_module.PROJECT_ROOT / rel,
+    )
     inference._model_metadata = {}
     assert get_model_version() == "42"

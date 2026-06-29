@@ -36,7 +36,6 @@ def validate_iris_frame(frame: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"Missing required columns: {missing}")
 
     cleaned = frame[required_columns].copy()
-    cleaned = cleaned.drop_duplicates().reset_index(drop=True)
 
     if cleaned.isnull().any().any():
         raise ValueError("Null values are not allowed in the Iris dataset")

@@ -30,6 +30,7 @@ def main() -> None:
     print("Start API:  uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --reload")
     print("Open docs:  http://127.0.0.1:8000/docs")
     print("=" * 60)
+    print("\nKeep the uvicorn terminal OPEN while using Safari.")
 
 
 if __name__ == "__main__":

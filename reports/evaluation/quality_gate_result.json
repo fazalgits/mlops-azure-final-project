@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "metric_name": "weighted_f1",
+  "metric_value": 0.9665831244778613,
+  "threshold": 0.9,
+  "message": "Required F1 score: 0.90\nNew model F1 score: 0.97\nResult: PASSED\nAction: Register model and continue deployment"
+}
